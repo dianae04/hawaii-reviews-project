@@ -18,13 +18,13 @@ The first dataset, `meta`, contains 21,507 rows, each row representing a busines
 
 | Column | Description |
 |---|---|
-| `gmap_id` | Unique ID of the business; links the two files |
+| `gmap_id` | Unique ID of the business, links the two files |
 | `num_of_reviews` | Number of reviews the business has on Google Maps |
-| `category` | List of categories describing the business; I use the first as `main_category` |
+| `category` | List of categories describing the business, I use the first as `main_category` |
 | `price` | Price tier ($ to $$$$), converted to 1 to 4, missing for about 81% of businesses |
-| `address` | Business address; I extract the `zip` code from it |
+| `address` | Business address, I extract the `zip` code from it |
 | `latitude`, `longitude` | Coordinates of the business |
-| `hours`, `description`, `MISC` | Listing fields (open hours, a text description, and other attributes); about 25%, 73%, and 21% missing |
+| `hours`, `description`, `MISC` | Listing fields (open hours, a text description, and other attributes), about 25%, 73%, and 21% missing |
 | `avg_rating` | Average star rating of the business |
 
 The second dataset, `reviews`, contains 504,347 rows, each row representing a a review on a business, with 8 columns: 
@@ -43,6 +43,6 @@ I also built these columns from the originals:
 | `zip` | Five-digit zip code extracted from `address` |
 | `log_reviews` | `log(1 + num_of_reviews)`, used because review counts are heavily right-skewed |
 
-## A Note on the Data
+**A Note on the Data**
 
 Because of the 10-core filter, the data over-represent businesses and reviewers that are already fairly active, so results describe fairly popular places rather than all businesses in Hawaii. Also, review count measures reviews, not visits, so I treat it as a proxy for customer traffic.
