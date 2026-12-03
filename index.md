@@ -59,7 +59,7 @@ The business file came from Google Maps listings, where information is entered b
 To conduct the analysis, I cleaned the data
 
 **1. Extract the main category from the category list.**
-The `category` column stores a list for each business, ordered from most general to most specific (for example, main category, sub category, sub-sub category). A list can't be grouped or compared directly, so I took the first item as `main_category`. This gives one label per business that I can use in plots and models. Businesses with no category list get a missing value.
+The `category` column stores a list for each business, ordered from most general to most specific (main category, sub category, sub-sub category). A list can't be grouped or compared directly, so I took the first item as `main_category`. This gives one label per business that I can use in plots and models. Businesses with no category list get a missing value.
 
 **2. Count how many categories each business lists.**
 I added `num_categories`, the length of that list. A business that lists several categories may have a more carefully filled-out profile, so this could carry extra information beyond the main category alone.
