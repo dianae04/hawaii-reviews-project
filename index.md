@@ -27,12 +27,14 @@ The first dataset, `meta`, contains 21,507 rows, each row representing a busines
 | `hours`, `description`, `MISC` | Listing fields (open hours, a text description, and other attributes), about 25%, 73%, and 21% missing |
 | `avg_rating` | Average star rating of the business |
 
+
 The second dataset, `reviews`, contains 504,347 rows, each row representing a a review on a business, with 8 columns: 
 
 | Column | Description |
 |---|---|
 | `gmap_id` | ID of the business being reviewed; links each review to the business file |
 | `rating` | Star rating (1 to 5) given in the review |
+
 
 I also built these columns from the originals:
 
@@ -42,6 +44,7 @@ I also built these columns from the originals:
 | `completeness` | How many of `price`, `hours`, `description`, and `MISC` are filled in (0 to 4) |
 | `zip` | Five-digit zip code extracted from `address` |
 | `log_reviews` | `log(1 + num_of_reviews)`, used because review counts are heavily right-skewed |
+
 
 **A Note on the Data**
 
