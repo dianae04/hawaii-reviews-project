@@ -54,6 +54,43 @@ Because of the 10-core filter, the data over-represent businesses and reviewers 
 
 ### Data cleaning
 
+The business file came from Google Maps listings, where information is entered by owners, suggested by users, or filled in automatically, so many fields are missing or inconsistent. I cleaned it with the following steps, working at the business level (one row per business).
+
+To conduct the analysis, I cleaned the data
+
+**1. Extract the main category from the category list.**
+The `category` column stores a list for each business, ordered from most general to most specific (for example, main category, sub category, sub-sub category). A list can't be grouped or compared directly, so I took the first item as `main_category`. This gives one label per business that I can use in plots and models. Businesses with no category list get a missing value.
+
+**2. Count how many categories each business lists.**
+I added `num_categories`, the length of that list. A business that lists several categories may have a more carefully filled-out profile, so this could carry extra information beyond the main category alone.
+
+**3. Convert price tiers to numbers.**
+Price appears as `$` symbols (`$` to `$$$$`), and some listings use `₩` symbols instead, probably from Korean-language listings. I mapped both to the numbers 1 to 4 so price can be sorted and used in a model. About 81% of businesses have no price listed. I left those as missing instead of filling them with 0, because "no price listed" doesn't mean cheap or free, and filling it in would invent information.
+
+**4. Flag which listing fields are filled in.**
+I created `has_price`, `has_hours`, `has_desc`, and `has_misc`, which are `True` when the original column isn't missing. Missingness is meaningful here, since an owner who fills in hours, a description, and other attributes is putting more effort into the listing. These flags turn missingness into something I can count and compare.
+
+**5. Build a listing completeness score.**
+`completeness` is the sum of those four flags (0 to 4) for each business, so a business with price, hours, a description, and other attributes scores 4. This is the main feature for my question, and it's an engineered score, so I can't treat it as a precise measure of listing quality. Note that `has_price` is part of it, so I avoid using price and completeness together when comparing groups.
+
+**6. Flag permanently closed businesses.**
+The `state` column mostly holds a snapshot of the hours status when the data was scraped (for example, "Closed ⋅ Opens 10AM"), but it also marks businesses as "Permanently closed". I created `closed`, which is `True` only for that value (about 6.5% of businesses). Everything else counts as not closed, though some of those businesses may have closed after the scrape. I kept closed businesses in the data, because they still have review counts and listing information.
+
+**7. Extract zip codes from addresses.**
+Addresses are free text, so I pulled the five-digit zip code with two patterns: `HI` followed by five digits (standard format, like "Honolulu, HI 96815") and the Japanese postal mark `〒` followed by five digits (some listings put the zip first, in Japanese format). The second pattern fills in what the first misses. About 3% of businesses still have no zip, mostly because their address is missing, and I left those as missing. This lets me compare locations such as Waikiki (96815) and the rest of Hawaii.
+
+**8. Log-transform the number of reviews.**
+Review counts are heavily right-skewed (skewness of 9.49): most businesses have a few dozen reviews while a few have thousands. I created `log_reviews`, the log of 1 plus the review count, which brings the skewness down to 0.38. I used `log(1 + x)` and not `log(x)` so a business with zero reviews doesn't produce an undefined value. The log scale makes plots readable and suits the linear models I use later.
+
+**What I didn't change.** I didn't fill in missing values or drop businesses. Dropping rows with missing price would remove about 81% of the data, and filling them in would be guessing. Keeping the missingness is also what lets me study it in the missingness section.
+
+#### Result
+
+The cleaned business DataFrame has 21,507 rows and 25 columns (the original 15 plus the 10 columns I created). Here are the first five rows, with only the columns most relevant to my question shown:
+
+[paste the output of the cell below here, with a blank line before it]
+
+
 Google lists each business's categories as a list, from most general to most specific, so I kept the first one as `main_category`. Price tiers appear as `$` symbols and, for some listings, `₩` symbols (likely from Korean-language listings), so I mapped both to 1 to 4. I left missing prices as missing rather than 0, because no price listed does not mean cheap or free. I counted how many of price, hours, description, and MISC each listing has to get a `completeness` score from 0 to 4, and extracted zip codes from addresses in two formats (`HI 96815` and the Japanese `〒96815`), leaving about 3% missing. Review counts are heavily right-skewed, so I added `log_reviews` = log(1 + `num_of_reviews`).
 
 [paste the output of the to_markdown() head here, with a blank line before it]
