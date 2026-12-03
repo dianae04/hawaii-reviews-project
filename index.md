@@ -21,7 +21,7 @@ The first dataset, `meta`, contains 21,507 rows, each row representing a busines
 | `gmap_id` | Unique ID of the business, links the two files |
 | `num_of_reviews` | Number of reviews the business has on Google Maps |
 | `category` | List of categories describing the business, I use the first as `main_category` |
-| `price` | Price tier ($ to $$$$), converted to 1 to 4, missing for about 81% of businesses |
+| `price` | Price tier ($ to \$\$\$\$), converted to 1 to 4, missing for about 81% of businesses |
 | `address` | Business address, I extract the `zip` code from it |
 | `latitude`, `longitude` | Coordinates of the business |
 | `hours`, `description`, `MISC` | Listing fields (open hours, a text description, and other attributes), about 25%, 73%, and 21% missing |
