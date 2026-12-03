@@ -47,4 +47,5 @@ I also built these columns from the originals:
 
 
 **A Note on the Data**
+\n
 Because of the 10-core filter, the data over-represent businesses and reviewers that are already fairly active, so results describe fairly popular places rather than all businesses in Hawaii. Also, review count measures reviews, not visits, so I treat it as a proxy for customer traffic.
