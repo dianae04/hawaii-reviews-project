@@ -145,16 +145,17 @@ Additional Data to Make it MAR: If we could obtain average transaction sizes dat
 ---
 
 ### Missingness Dependency: Permutation Tests
-To test whether the missingness of `price` depends on other observed columns in `meta`—specifically our target variable `log_reviews` (or `num_of_reviews`) and `avg_rating`—we conduct permutation tests.
+
+I analyzed the missingness of `hours`, which is missing for about 24.8% of businesses. I used permutation tests (1,000 shuffles, significance level 0.05) to check whether its missingness depends on other columns. In each test, the null hypothesis is that the missingness of `hours` does not depend on the other column, and the alternative is that it does.
 
 **Test 1: `main_category` (top 10 categories, others grouped).**
-The test statistic is the total variation distance (TVD), since category is categorical. The observed TVD was [obs_a] with a p-value < 0.001, so I reject the null. The missingness of `hours` depends on the business category.
+The test statistic is the total variation distance (TVD), since category is categorical. The observed TVD was 0.158 with a p-value < 0.001, so I reject the null. The missingness of `hours` depends on the business category.
 
 **Test 2: `log_reviews`.**
-The test statistic is the absolute difference in group means. The observed difference was [obs_b] with a p-value < 0.001, so I reject the null. Businesses with missing hours have [fewer/more] reviews on average (mean log-reviews [x] vs. [y]), so the missingness depends on review count.
+The test statistic is the absolute difference in group means. The observed difference was 0.989 with a p-value < 0.001, so I reject the null. Businesses with missing hours have fewer reviews on average (mean log-reviews 2.79 (missing) vs. 3.78 (present)), so the missingness depends on review count.
 
 **Test 3: `avg_rating`.**
-The test statistic is again the absolute difference in group means. The observed difference was [obs_c] with a p-value of 0.176, so I fail to reject the null. There is no evidence that the missingness of `hours` depends on average rating.
+The test statistic is again the absolute difference in group means. The observed difference was 0.012 with a p-value of 0.176, so I fail to reject the null. There is no evidence that the missingness of `hours` depends on average rating.
 
 Together, these results suggest `hours` is **MAR**, since its missingness depends on observed columns (category and review count). The data show no dependence on rating, though failing to reject does not prove independence.
 
@@ -166,4 +167,4 @@ The plot above compares the distribution of `log_reviews` for businesses with an
 
 The plot above shows the simulated null distribution of the Test 2 statistic. The observed statistic (red line) is far outside it, so the missingness is very unlikely to be unrelated to review count.
 
-**Why this matters for my question.** Dropping businesses with missing listing fields would remove a non-random group, biased toward [more/less] reviewed businesses. That is why I kept missing values and turned them into the `has_*` indicators and the `completeness` score instead of dropping or imputing them.
+**Why this matters for my question.** Dropping businesses with missing listing fields would remove a non-random group, biased toward more reviewed businesses. That is why I kept missing values and turned them into the `has_*` indicators and the `completeness` score instead of dropping or imputing them.
