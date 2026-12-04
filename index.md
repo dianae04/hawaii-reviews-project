@@ -112,7 +112,6 @@ The box plots reveal a strong upward trend as listing completeness increases fro
 
 Zip codes with at least 50 businesses, ranked by median reviews
 
-Aggregate analysis 
 
 |   zip |   businesses |   median_reviews |   mean_rating |   mean_completeness |
 |------:|-------------:|-----------------:|--------------:|--------------------:|
@@ -133,4 +132,53 @@ Waikiki's average rating is lower than most. It has a mean rating of 4.18, versu
 
 Completeness doesn't vary much by zip. Mean completeness is about 2 in every row (range 1.65 to 2.22). That suggests listing completeness isn't simply a stand-in for location, which strengthens your story.
 
+## Assessment of Missingness
 
+### NMAR Analysis
+Since NMAR (Not Missing At Random) depends on the data-generating process rather than statistical tests in your notebook, you can adapt the following write-up for your website:
+Column Analyzed: price (from the meta table).   
+template.ipynb
+Reasoning for NMAR: I believe the price column is likely NMAR because whether a price tier ($ through $$$$) is missing depends directly on the unobserved price value itself and the type of business. On Google Maps, price tiers are primarily crowd-sourced from user prompts or populated for standard dining/retail establishments. Ultra-luxury/bespoke services (where pricing is opaque or custom-quoted) or free/public venues (like parks, beaches, or recreation centers, such as SMP - Single Marine Program in the dataset) do not fit into standard dollar-sign brackets and are systematically left missing. Furthermore, business owners of expensive establishments may avoid claiming or displaying high price tiers ($$$$) to prevent deterring potential customers. Because the missingness is tied to the actual cost/pricing model of the business itself, it is NMAR.   
+template.ipynb
+Additional Data to Make it MAR: If we could obtain external tax/revenue filings, average transaction sizes from point-of-sale (POS) data, or detailed industry classification codes (like NAICS codes) indicating whether a business is a fee-based commercial vendor versus a free public space, that observed data would explain why price is missing—thereby making the missingness MAR (Missing At Random).
+
+### Missingness Dependency
+
+
+### NMAR Analysis
+Before running permutation tests, we evaluate whether any missingness is **Not Missing at Random (NMAR)**. In our dataset, the `price` column (`has_price`) is likely **NMAR** because whether a price tier is listed on Google Maps depends on the business model and the missing value itself—for instance, standard restaurants and cafes routinely display `$`–`$$$$` pricing, whereas service-based businesses, parks, or non-commercial landmarks rarely have a traditional price tier to report. Similarly, `description` (`has_desc`) may be NMAR if businesses with sparse offerings or unverified listings omit descriptions specifically because they lack notable features to highlight.
+
+---
+
+### Missingness Dependency: Permutation Tests
+To test whether the missingness of key features depends on other observed columns in `meta`—specifically our target variable `log_reviews` (or `num_of_reviews`) and `avg_rating`—we conduct permutation tests with $N = 1,000$ shuffles at a significance level of $\alpha = 0.05$.
+
+#### Test 1: Missingness of `price` vs. Review Count (`log_reviews`)
+* **Null Hypothesis ($H_0$):** The distribution of `log_reviews` is the same for businesses with a missing `price` and businesses with a non-missing `price` (missingness of `price` does not depend on review count).
+* **Alternative Hypothesis ($H_1$):** The distribution of `log_reviews` differs between businesses with a missing `price` and those with a non-missing `price` (missingness of `price` is MAR dependent on review count).
+* **Test Statistic:** Absolute difference in group means, $|\bar{x}_{\text{missing}} - \bar{x}_{\text{present}}|$.
+* **Results:** Observed statistic = `[INSERT OBSERVED STAT]`, $p$-value = `[INSERT P-VALUE]`.
+
+#### Test 2: Missingness of `price` vs. `avg_rating` (or `hours` vs. `log_reviews`)
+* **Null Hypothesis ($H_0$):** The distribution of `[COLUMN Y]` is identical regardless of whether `[COLUMN X]` is missing.
+* **Alternative Hypothesis ($H_1$):** The distribution of `[COLUMN Y]` differs depending on whether `[COLUMN X]` is missing.
+* **Test Statistic:** `[e.g., Absolute difference in means / Total Variation Distance (TVD)]`.
+* **Results:** Observed statistic = `[INSERT OBSERVED STAT]`, $p$-value = `[INSERT P-VALUE]`.
+
+---
+
+### Interpretation & Relation to Research Question
+* **Statistical Conclusion:** Since the $p$-value for Test 1 (`[INSERT P-VALUE]`) is `[less than / greater than]` $\alpha = 0.05$, we `[reject / fail to reject]` the null hypothesis. This indicates that the missingness of `price` `[is / is not]` significantly associated with `log_reviews` (supporting **MAR** with respect to review volume). Conversely, for Test 2, a $p$-value of `[INSERT P-VALUE]` leads us to `[reject / fail to reject]` $H_0$, suggesting missingness `[does / does not]` depend on `[COLUMN Y]`.
+* **Impact on Our Question (*"What best predicts how many reviews a business gets?"*):** Because `price` is missing systematically—and businesses with listed prices tend to have `[higher/lower]` review counts than those without—simply dropping rows with missing `price` would bias our dataset toward more established, higher-traffic businesses (such as popular restaurants). This confirms why engineering binary indicator features (`has_price`, `has_hours`, `has_desc`, `has_misc`) and our aggregate `completeness` score is essential: the *presence* of listing metadata itself carries strong predictive signal for review volume.
+
+---
+
+### Visualization of Missingness Distribution
+The plot below compares the conditional distributions of `log_reviews` when `price` is missing versus present (or displays the empirical null distribution from our permutation test alongside the observed test statistic):
+
+<iframe
+  src="assets/missingness_plot.html"
+  width="800"
+  height="500"
+  frameborder="0"
+></iframe>
