@@ -191,12 +191,26 @@ The plot above shows the simulated null distribution of the Test 2 statistic. Th
 
 ### Framing a Prediction Problem
 
-**Prediction problem:** Predict the number of Google reviews a Hawaii business has (response: `log_reviews`, i.e. log(1 + `num_of_reviews`)), using only information from its listing.
+**Prediction problem:** Predict the number of Google reviews a Hawaii business has using only information from its listing.
 
 **Type:** Regression.
 
-**Response variable:** I chose review count because it measures how much consumer attention a business gets, which ties back to my question in Steps 1–4. I predict it on the log scale because raw counts are heavily right-skewed (skewness 9.49 vs. 0.38 after the log).
+**Response variable:** I chose review count because it measures how much consumer attention a business gets, which ties back to my question in Steps 1–4. I predict it on the log scale because raw counts are heavily right-skewed.
 
-**Evaluation metric:** RMSE on `log_reviews`, compared against a mean-only baseline, plus R² for context. [Reason: RMSE is in the same units as the target and penalizes large misses; MAE would treat a huge miss the same as a small one.]
+**Evaluation metric:** RMSE on `log_reviews`, compared against a mean-only baseline, plus R² for context (RMSE is in the same units as the target and penalizes large misses; MAE would treat a huge miss the same as a small one).
 
-**Time of prediction:** I assume we are predicting from a business's listing alone, before seeing its reviews. So I only use listing information (category, location, price, and which fields are filled in) and exclude `avg_rating` (computed from reviews), `relative_results`, and `state`/`closed` (scrape-time snapshots).
+**Time of prediction:** I assume we are predicting from a business's listing alone, before seeing its reviews. So I only use listing information (category, location, price, and which fields are filled in) and exclude `avg_rating`, `relative_results`, and `state`/`closed` (scrape-time snapshots).
+
+## Baseline Model
+
+**Model.** My baseline is a linear regression (scikit-learn `LinearRegression`) that predicts `log_reviews` from two features. All preprocessing and the model are in a single `Pipeline`, trained on 80% of the businesses and evaluated on a held-out 20% test set.
+
+**Features (2 total).**
+- `main_category` (**nominal**, 1 feature): the first category in a business's category list. Missing values are filled with "Unknown", then one-hot encoded. Rare categories are pooled into an "infrequent" group, with at most 16 categories kept, determined from the training data only.
+- `completeness` (**ordinal**, 1 feature): how many of price, hours, description, and other attributes are filled in (0 to 4). I left it as-is, since its order is meaningful and the spacing is roughly even.
+
+There are 0 purely quantitative features, 1 ordinal, and 1 nominal. Both are known from a listing before any reviews exist, which matches my time-of-prediction assumption.
+
+**Performance.** On the test set, the baseline has an RMSE of [test RMSE, ~1.35] and R² of [test R², ~0.33]. A model that always predicts the mean has an RMSE of [~1.65] and R² of about 0. The training scores ([train RMSE], [train R²]) are close to the test scores, so the model does not appear to be overfitting.
+
+**Is it good?** It's a reasonable start but not a good model yet. It explains about a third of the variation in log review counts and cuts RMSE by about [18]% compared with the mean-only model. But an RMSE of 1.35 on the log scale means predictions are typically off by a factor of about 3.9 in actual review counts, which is large. Location (`zip`, latitude/longitude), price, and the individual listing fields are not used yet, so I expect to improve this in the final model.
