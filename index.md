@@ -110,12 +110,7 @@ The box plots reveal a strong upward trend as listing completeness increases fro
 
 ### Interesting aggregates
 
-Median reviews by category and number of listing fields filled in:
-
-[paste the pivot.to_markdown() output here]
-
-[1 to 2 sentences: what the table shows about whether completeness still matters within a category, and note any cells with few businesses.]
-
+Zip codes with at least 50 businesses, ranked by median reviews
 
 Aggregate analysis 
 
@@ -130,10 +125,12 @@ Aggregate analysis
 | 96815 |         1437 |               38 |          4.18 |                2.17 |
 | 96704 |          132 |               38 |          4.55 |                1.65 |
 
-Location barely separates typical businesses. The median review count across the top eight zip codes only ranges from 38 to 48, and 96815 sits in a five-way tie at 38. Compare that with the completeness pivot, where medians went from single digits to the hundreds. That gives you a useful point for your question: completeness looks like a much bigger driver than zip code.
+Location barely separates typical businesses. The median review count across the top eight zip codes only ranges from 38 to 48, and 96815 sits in a tie at 38. Compare that with the completeness pivot, where medians went from single digits to the hundreds, completeness looks like a much bigger driver than zip code.
+
 Waikiki is the largest zip in the table by far. It has 1,437 businesses, about double the next largest (786), so it covers a lot of the data.
+
 Waikiki's average rating is lower than most. It has a mean rating of 4.18, versus roughly 4.4 to 4.55 in most other rows (96818 is lower at 4.06). A plausible reason is that high-traffic tourist areas draw a broader mix of reviewers, but you haven't tested that, so say "possible" if you mention it.
+
 Completeness doesn't vary much by zip. Mean completeness is about 2 in every row (range 1.65 to 2.22). That suggests listing completeness isn't simply a stand-in for location, which strengthens your story.
-(2)
-Price is one of the four fields in the score, so any business with a listed price automatically has completeness of at least 1, and comparing it across price groups would be misleading.
-Showing "Not listed" as its own row lets you say something about the 81% of businesses with no price. If those rows have much lower median reviews than the priced ones, that fits your listing-completeness story.
+
+
