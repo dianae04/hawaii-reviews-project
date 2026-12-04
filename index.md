@@ -1,6 +1,7 @@
 ---
 layout: default
 title: What Predicts Review Counts for Hawaii Businesses?
+theme: jekyll-theme-cayman
 ---
 
 # What Predicts Review Counts for Hawaii Businesses?
