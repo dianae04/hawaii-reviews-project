@@ -119,25 +119,16 @@ Median reviews by category and number of listing fields filled in:
 
 Aggregate analysis 
 
-zip                                                              
-96712         282            48.0         4.50               2.00
-96753         786            41.0         4.47               2.04
-96818         345            38.0         4.06               2.00
-96756         243            38.0         4.47               1.93
-96782         275            38.0         4.21               2.22
-96734         533            38.0         4.37               2.20
-96815        1437            38.0         4.18               2.17
-96704         132            38.0         4.55               1.65
-96722          87            38.0         4.36               1.68
-96762          85            38.0         4.36               2.08
-96789         214            38.0         4.19               2.26
-96714          95            38.0         4.43               2.28
-96825         219            38.0         4.33               2.11
-...
-96772          70            18.0         4.58               1.46
-96813         792            18.0         4.33               1.96
-96748          58            16.5         4.52               1.78
-96717          60            14.5         4.45               1.43>
+|   zip |   businesses |   median_reviews |   mean_rating |   mean_completeness |
+|------:|-------------:|-----------------:|--------------:|--------------------:|
+| 96712 |          282 |               48 |          4.5  |                2    |
+| 96753 |          786 |               41 |          4.47 |                2.04 |
+| 96818 |          345 |               38 |          4.06 |                2    |
+| 96756 |          243 |               38 |          4.47 |                1.93 |
+| 96782 |          275 |               38 |          4.21 |                2.22 |
+| 96734 |          533 |               38 |          4.37 |                2.2  |
+| 96815 |         1437 |               38 |          4.18 |                2.17 |
+| 96704 |          132 |               38 |          4.55 |                1.65 |
 
 Location barely separates typical businesses. The median review count across the top eight zip codes only ranges from 38 to 48, and 96815 sits in a five-way tie at 38. Compare that with the completeness pivot, where medians went from single digits to the hundreds. That gives you a useful point for your question: completeness looks like a much bigger driver than zip code.
 Waikiki is the largest zip in the table by far. It has 1,437 businesses, about double the next largest (786), so it covers a lot of the data.
