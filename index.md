@@ -144,18 +144,21 @@ Additional Data to Make it MAR: If we could obtain average transaction sizes dat
 ---
 
 ### Missingness Dependency: Permutation Tests
-To test whether the missingness of `price` depends on other observed columns in `meta`—specifically our target variable `log_reviews` (or `num_of_reviews`) and `avg_rating`—we conduct permutation tests with $N = 1,000$ shuffles at a significance level of $\alpha = 0.05$.
+To test whether the missingness of `price` depends on other observed columns in `meta`—specifically our target variable `log_reviews` (or `num_of_reviews`) and `avg_rating`—we conduct permutation tests.
 
 #### Test 1: Missingness of `price` vs. Review Count (`log_reviews`)
-* **Null Hypothesis (H₀):** The distribution of `log_reviews` is the same for businesses with a missing `price` and businesses with a non-missing `price` (missingness of `price` does not depend on review count).
-* **Alternative Hypothesis ($H_1$):** The distribution of `log_reviews` differs between businesses with a missing `price` and those with a non-missing `price` (missingness of `price` is MAR dependent on review count).
+* **Null Hypothesis:** The distribution of `log_reviews` is the same for businesses with a missing `price` and businesses with a non-missing `price` (missingness of `price` does not depend on review count).
+* **Alternative Hypothesis:** The distribution of `log_reviews` differs between businesses with a missing `price` and those with a non-missing `price` (missingness of `price` is MAR dependent on review count).
 * **Test Statistic:** Absolute difference in group means, $|\bar{x}_{\text{missing}} - \bar{x}_{\text{present}}|$.
 * **Results:** Observed statistic = `[INSERT OBSERVED STAT]`, $p$-value = `[INSERT P-VALUE]`.
 
 #### Test 2: Missingness of `price` vs. `avg_rating` (or `hours` vs. `log_reviews`)
 * **Null Hypothesis ($H_0$):** The distribution of `[COLUMN Y]` is identical regardless of whether `[COLUMN X]` is missing.
 * **Alternative Hypothesis ($H_1$):** The distribution of `[COLUMN Y]` differs depending on whether `[COLUMN X]` is missing.
-* **Test Statistic:** `[e.g., Absolute difference in means / Total Variation Distance (TVD)]`.
+* **Test Statistic:** Absolute difference in means / Total Variation Distance (TVD)
+* **Significance Level:** 0.05
+
+
 * **Results:** Observed statistic = `[INSERT OBSERVED STAT]`, $p$-value = `[INSERT P-VALUE]`.
 
 ---
