@@ -96,22 +96,17 @@ The cleaned business DataFrame has 21,507 rows and 25 columns (the original 15 p
 | **3** | Kraken Coffee Kahului | Kraken Coffee Kahului, 520 Keolani Pl, Kahului... | 0x7954d370921ff6bd:0x3193ba783e26d032 | None | 20.888238 | -156.450614 | [Coffee shop] | 4.8 | 8 | $ | [[Thursday, 6:30AM–7PM], ...] | {'Amenities': None, ...} | Open ⋅ Closes 7PM | None | https://www.google.com/maps/place//data=!4m2!3... |
 | **4** | Akasatana Ramen Kyoto | Akasatana Ramen Kyoto, 1450 Ala Moana Blvd, Ho... | 0x7c006df045b01715:0xe945c308688e1a46 | None | 21.290463 | -157.843730 | [Ramen restaurant] | 5.0 | 1 | None | [[Thursday, 11AM–8:30PM], ...] | {'Amenities': None, ...} | Closed ⋅ Opens 11AM | [0x7c006df018f6177d:0x9beb6db40fadcb2, ...] | https://www.google.com/maps/place//data=!4m2!3... |
 
-
-Google lists each business's categories as a list, from most general to most specific, so I kept the first one as `main_category`. Price tiers appear as `$` symbols and, for some listings, `₩` symbols (likely from Korean-language listings), so I mapped both to 1 to 4. I left missing prices as missing rather than 0, because no price listed does not mean cheap or free. I counted how many of price, hours, description, and MISC each listing has to get a `completeness` score from 0 to 4, and extracted zip codes from addresses in two formats (`HI 96815` and the Japanese `〒96815`), leaving about 3% missing. Review counts are heavily right-skewed, so I added `log_reviews` = log(1 + `num_of_reviews`).
-
-[paste the output of the to_markdown() head here, with a blank line before it]
-
 ### Univariate analysis
 
 <iframe src="assets/log_reviews_hist.html" width="800" height="600" frameborder="0"></iframe>
 
-[1 to 2 sentences: raw skewness was X and log skewness is Y; what the typical business looks like.]
+Raw review counts are extremely right-skewed (skewness 9.49), most businesses have a few dozen reviews, while a handful have thousands. After taking log(1 + reviews), the distribution is far more symmetric (skewness 0.38), which makes patterns easier to see and suits the linear models I use later.
 
 ### Bivariate analysis
 
 <iframe src="assets/reviews_by_completeness.html" width="800" height="600" frameborder="0"></iframe>
 
-[1 to 2 sentences: how the boxes shift as completeness rises, and that this is an association, not cause.]
+The box plots reveal a strong upward trend as listing completeness increases from 0 to 4 fields, the median log-transformed review count rises steadily from roughly 1.8 (~5 reviews) to 5.3 (~200 reviews). Not only does the median shift upward at every tier, but the entire interquartile range moves higher, meaning fully detailed listings consistently attract substantially more user reviews than sparse profiles.
 
 ### Interesting aggregates
 
@@ -122,12 +117,28 @@ Median reviews by category and number of listing fields filled in:
 [1 to 2 sentences: what the table shows about whether completeness still matters within a category, and note any cells with few businesses.]
 
 
-Univariate Analysis (review counts)
-
-Raw review counts are extremely right-skewed (skewness 9.49): most businesses have a few dozen reviews, while a handful have thousands. After taking log(1 + reviews), the distribution is far more symmetric (skewness 0.38), which makes patterns easier to see and suits the linear models I use later.
-
 Aggregate analysis 
-(1) 
+
+zip                                                              
+96712         282            48.0         4.50               2.00
+96753         786            41.0         4.47               2.04
+96818         345            38.0         4.06               2.00
+96756         243            38.0         4.47               1.93
+96782         275            38.0         4.21               2.22
+96734         533            38.0         4.37               2.20
+96815        1437            38.0         4.18               2.17
+96704         132            38.0         4.55               1.65
+96722          87            38.0         4.36               1.68
+96762          85            38.0         4.36               2.08
+96789         214            38.0         4.19               2.26
+96714          95            38.0         4.43               2.28
+96825         219            38.0         4.33               2.11
+...
+96772          70            18.0         4.58               1.46
+96813         792            18.0         4.33               1.96
+96748          58            16.5         4.52               1.78
+96717          60            14.5         4.45               1.43>
+
 Location barely separates typical businesses. The median review count across the top eight zip codes only ranges from 38 to 48, and 96815 sits in a five-way tie at 38. Compare that with the completeness pivot, where medians went from single digits to the hundreds. That gives you a useful point for your question: completeness looks like a much bigger driver than zip code.
 Waikiki is the largest zip in the table by far. It has 1,437 businesses, about double the next largest (786), so it covers a lot of the data.
 Waikiki's average rating is lower than most. It has a mean rating of 4.18, versus roughly 4.4 to 4.55 in most other rows (96818 is lower at 4.06). A plausible reason is that high-traffic tourist areas draw a broader mix of reviewers, but you haven't tested that, so say "possible" if you mention it.
