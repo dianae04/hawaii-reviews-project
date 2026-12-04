@@ -179,12 +179,24 @@ The plot above shows the simulated null distribution of the Test 2 statistic. Th
 - **Significance level:** 0.05.
 - **Test:** One-sided permutation test, 5,000 shuffles of the group labels.
 
-**Why these choices.** A permutation test fits because I'm comparing two groups without assuming a specific population distribution. The difference in means is a natural statistic for "do complete listings get more reviews?", and I use `log_reviews` because the raw counts are heavily right-skewed (skewness 9.49), which would let a few huge businesses dominate the mean. The test is one-sided because my exploratory analysis suggested a higher review count for complete listings. I chose a 0.05 significance level, the conventional default.
+**Why these choices.** A permutation test fits because I'm comparing two groups without assuming a specific population distribution. The difference in means is a natural statistic for "do complete listings get more reviews?", and I use `log_reviews` because the raw counts are heavily right-skewed, which would let a few huge businesses dominate the mean. The test is one-sided because my exploratory analysis suggested a higher review count for complete listings. I chose a 0.05 significance level, the conventional default.
 
-**Result.** There were 5,833 complete and 15,674 incomplete listings. The observed difference was 1.68 (mean log-reviews [x] vs. [y]), and none of the 5,000 simulated differences was as large, giving a p-value < 0.0002. At the 0.05 level, I reject the null hypothesis. The data are consistent with complete listings having more reviews, and chance alone is an unlikely explanation.
+**Result.** There were 5,833 complete and 15,674 incomplete listings. The observed difference was 1.68 (mean log-reviews 4.76 for complete listings vs. 3.08 for incomplete), and none of the 5,000 simulated differences were as large, giving a p-value < 0.0002. At the 0.05 level, I reject the null hypothesis. The data are consistent with complete listings having more reviews, and chance alone is an unlikely explanation.
 
 <iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/hypothesis_test.html" width="800" height="500" frameborder="0"></iframe>
 
 **Caveats.** This test does not show that completing a listing causes more reviews. Popular businesses may fill in more fields, or both may reflect something else, like business type. The 3–4 vs. 0–2 cutoff is also a choice, and my data only includes businesses that passed the 10-core filter.
 
 **Comparison with location.** I ran the same test for Waikiki (zip 96815) vs. the rest of Hawaii. The observed difference was 0.43, much smaller than the 1.68 for completeness, which is consistent with completeness being a stronger factor than location in this data.
+
+### Framing a Prediction Problem
+
+**Prediction problem:** Predict the number of Google reviews a Hawaii business has (response: `log_reviews`, i.e. log(1 + `num_of_reviews`)), using only information from its listing.
+
+**Type:** Regression.
+
+**Response variable:** I chose review count because it measures how much consumer attention a business gets, which ties back to my question in Steps 1–4. I predict it on the log scale because raw counts are heavily right-skewed (skewness 9.49 vs. 0.38 after the log).
+
+**Evaluation metric:** RMSE on `log_reviews`, compared against a mean-only baseline, plus R² for context. [Reason: RMSE is in the same units as the target and penalizes large misses; MAE would treat a huge miss the same as a small one.]
+
+**Time of prediction:** I assume we are predicting from a business's listing alone, before seeing its reviews. So I only use listing information (category, location, price, and which fields are filled in) and exclude `avg_rating` (computed from reviews), `relative_results`, and `state`/`closed` (scrape-time snapshots).
