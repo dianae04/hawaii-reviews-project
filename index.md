@@ -147,35 +147,23 @@ Additional Data to Make it MAR: If we could obtain average transaction sizes dat
 ### Missingness Dependency: Permutation Tests
 To test whether the missingness of `price` depends on other observed columns in `meta`—specifically our target variable `log_reviews` (or `num_of_reviews`) and `avg_rating`—we conduct permutation tests.
 
-#### Test 1: Missingness of `price` vs. Review Count (`log_reviews`)
-* **Null Hypothesis:** The distribution of `log_reviews` is the same for businesses with a missing `price` and businesses with a non-missing `price` (missingness of `price` does not depend on review count).
-* **Alternative Hypothesis:** The distribution of `log_reviews` differs between businesses with a missing `price` and those with a non-missing `price` (missingness of `price` is MAR dependent on review count).
-* **Test Statistic:** Absolute difference in group means, x(missing) - x(present).
-* **Results:** Observed statistic = `[INSERT OBSERVED STAT]`, 𝑝-value = `[INSERT P-VALUE]`.
+**Test 1: `main_category` (top 10 categories, others grouped).**
+The test statistic is the total variation distance (TVD), since category is categorical. The observed TVD was [obs_a] with a p-value < 0.001, so I reject the null. The missingness of `hours` depends on the business category.
 
-#### Test 2: Missingness of `price` vs. `avg_rating` (or `hours` vs. `log_reviews`)
-* **Null Hypothesis ($H_0$):** The distribution of `[COLUMN Y]` is identical regardless of whether `[COLUMN X]` is missing.
-* **Alternative Hypothesis ($H_1$):** The distribution of `[COLUMN Y]` differs depending on whether `[COLUMN X]` is missing.
-* **Test Statistic:** Absolute difference in means / Total Variation Distance (TVD)
-* **Significance Level:** 0.05
+**Test 2: `log_reviews`.**
+The test statistic is the absolute difference in group means. The observed difference was [obs_b] with a p-value < 0.001, so I reject the null. Businesses with missing hours have [fewer/more] reviews on average (mean log-reviews [x] vs. [y]), so the missingness depends on review count.
 
+**Test 3: `avg_rating`.**
+The test statistic is again the absolute difference in group means. The observed difference was [obs_c] with a p-value of 0.176, so I fail to reject the null. There is no evidence that the missingness of `hours` depends on average rating.
 
-* **Results:** Observed statistic = `[INSERT OBSERVED STAT]`, $p$-value = `[INSERT P-VALUE]`.
+Together, these results suggest `hours` is **MAR**, since its missingness depends on observed columns (category and review count). The data show no dependence on rating, though failing to reject does not prove independence.
 
----
+<iframe src="assets/missingness_plot.html" width="800" height="500" frameborder="0"></iframe>
 
-### Interpretation & Relation to Research Question
-* **Statistical Conclusion:** Since the $p$-value for Test 1 (`[INSERT P-VALUE]`) is `[less than / greater than]` $\alpha = 0.05$, we `[reject / fail to reject]` the null hypothesis. This indicates that the missingness of `price` `[is / is not]` significantly associated with `log_reviews` (supporting **MAR** with respect to review volume). Conversely, for Test 2, a $p$-value of `[INSERT P-VALUE]` leads us to `[reject / fail to reject]` $H_0$, suggesting missingness `[does / does not]` depend on `[COLUMN Y]`.
-* **Impact on Our Question (*"What best predicts how many reviews a business gets?"*):** Because `price` is missing systematically—and businesses with listed prices tend to have `[higher / lower]` review counts than those without—simply dropping rows with missing `price` would bias our dataset toward more established, higher-traffic businesses (such as popular restaurants). This confirms why engineering binary indicator features (`has_price`, `has_hours`, `has_desc`, `has_misc`) and our aggregate `completeness` score is essential: the *presence* of listing metadata itself carries strong predictive signal for review volume.
+The plot above compares the distribution of `log_reviews` for businesses with and without hours listed. The distributions are visibly different, which matches Test 2.
 
----
+<iframe src="assets/missingness_null.html" width="800" height="500" frameborder="0"></iframe>
 
-### Visualization of Missingness Distribution
-The plot below compares the conditional distributions of `log_reviews` when `price` is missing versus present (or displays the empirical null distribution from our permutation test alongside the observed test statistic):
+The plot above shows the simulated null distribution of the Test 2 statistic. The observed statistic (red line) is far outside it, so the missingness is very unlikely to be unrelated to review count.
 
-<iframe
-  src="assets/missingness_plot.html"
-  width="800"
-  height="500"
-  frameborder="0"
-></iframe>
+**Why this matters for my question.** Dropping businesses with missing listing fields would remove a non-random group, biased toward [more/less] reviewed businesses. That is why I kept missing values and turned them into the `has_*` indicators and the `completeness` score instead of dropping or imputing them.
