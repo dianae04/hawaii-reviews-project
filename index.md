@@ -168,3 +168,23 @@ The plot above compares the distribution of `log_reviews` for businesses with an
 The plot above shows the simulated null distribution of the Test 2 statistic. The observed statistic (red line) is far outside it, so the missingness is very unlikely to be unrelated to review count.
 
 **Why this matters for my question.** Dropping businesses with missing listing fields would remove a non-random group, biased toward more reviewed businesses. That is why I kept missing values and turned them into the `has_*` indicators and the `completeness` score instead of dropping or imputing them.
+
+## Hypothesis Testing
+
+**Question.** Is the pattern from my bivariate analysis, that more complete listings get more reviews, still there after I account for random chance?
+
+- **Null hypothesis:** Listings with 3–4 fields filled in and listings with 0–2 fields filled in come from the same distribution of `log_reviews`. Any difference in means is due to random chance.
+- **Alternative hypothesis:** Listings with 3–4 fields filled in tend to have higher `log_reviews` than listings with 0–2 fields.
+- **Test statistic:** Difference in group means (complete minus incomplete) of `log_reviews`.
+- **Significance level:** 0.05.
+- **Test:** One-sided permutation test, 5,000 shuffles of the group labels.
+
+**Why these choices.** A permutation test fits because I'm comparing two groups without assuming a specific population distribution. The difference in means is a natural statistic for "do complete listings get more reviews?", and I use `log_reviews` because the raw counts are heavily right-skewed (skewness 9.49), which would let a few huge businesses dominate the mean. The test is one-sided because my exploratory analysis suggested a higher review count for complete listings. I chose a 0.05 significance level, the conventional default.
+
+**Result.** There were 5,833 complete and 15,674 incomplete listings. The observed difference was 1.68 (mean log-reviews [x] vs. [y]), and none of the 5,000 simulated differences was as large, giving a p-value < 0.0002. At the 0.05 level, I reject the null hypothesis. The data are consistent with complete listings having more reviews, and chance alone is an unlikely explanation.
+
+<iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/hypothesis_test.html" width="800" height="500" frameborder="0"></iframe>
+
+**Caveats.** This test does not show that completing a listing causes more reviews. Popular businesses may fill in more fields, or both may reflect something else, like business type. The 3–4 vs. 0–2 cutoff is also a choice, and my data only includes businesses that passed the 10-core filter.
+
+**Comparison with location.** I ran the same test for Waikiki (zip 96815) vs. the rest of Hawaii. The observed difference was 0.43, much smaller than the 1.68 for completeness, which is consistent with completeness being a stronger factor than location in this data.
