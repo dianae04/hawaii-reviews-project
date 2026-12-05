@@ -240,3 +240,26 @@ The final model reduces test RMSE from 1.35 to [..] and raises R² from 0.33 to 
 <iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/final_model.html" width="800" height="500" frameborder="0"></iframe>
 
 The points would lie on the red dashed line if predictions were perfect. [One sentence on what you see, such as the model underpredicting the most-reviewed businesses.]
+
+**Fairness analysis.** Groups: sparse listings (0–2 fields filled in) vs. complete listings (3–4 fields). Metric: RMSE of `best` (my final model) on the test set.
+
+- H0: The model is fair. Its RMSE for sparse and complete listings is the same, and any difference is due to random chance.
+- H1: The model is unfair. Its RMSE differs between sparse and complete listings.
+- Test statistic: absolute difference in RMSE between the two groups. Significance level: 0.05.
+
+## Fairness Analysis
+
+**Groups.** Group X is sparse listings (0–2 of price, hours, description, and other attributes filled in), and Group Y is complete listings (3–4 fields). I chose these groups because an owner's effort on their listing is not something they always control, and smaller or less-resourced businesses may maintain sparser listings. I wanted to check whether the model's predictions are worse for them.
+
+**Evaluation metric.** RMSE on `log_reviews`, since this is a regression problem and classification metrics like precision do not apply. I evaluated my final model on the held-out test set ([n_sparse] sparse and [n_complete] complete listings) without changing it.
+
+- **Null hypothesis:** The model is fair. Its RMSE for sparse and complete listings is the same, and any observed difference is due to random chance.
+- **Alternative hypothesis:** The model is unfair. Its RMSE differs between sparse and complete listings.
+- **Test statistic:** The absolute difference in RMSE between the two groups. I used a two-sided test because I had no prior reason to expect which group would have the larger error.
+- **Significance level:** 0.05, with 5,000 permutations of the group labels.
+
+**Result.** The RMSE for sparse listings was [..] and for complete listings was [..], an observed gap of [..]. The p-value was [..]. [If p < 0.05: At the 0.05 level I reject the null hypothesis. The data suggest the model performs differently for the two groups, with larger errors for [group].] [If p ≥ 0.05: I fail to reject the null hypothesis. The difference is consistent with random chance, so I found no evidence that the model performs differently for the two groups, though this does not prove it is fair.]
+
+<iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/fairness_test.html" width="800" height="500" frameborder="0"></iframe>
+
+**Limitations.** The groups are defined by a feature the model uses (the listing flags), so differences in error may partly reflect that sparse listings have less information to predict from. I also only checked one grouping, so this analysis does not cover other ways the model could be unfair.
