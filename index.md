@@ -4,9 +4,12 @@ title: What Predicts Review Counts for Hawaii Businesses?
 ---
 
 <style>
-.page-header { background-color: #e8731a; background-image: none; }
-.main-content h2 { color: #222; border-bottom: 3px solid #e8731a; }
-.main-content h3 { color: #222; }
+.page-header { background-color: #b3261e; background-image: linear-gradient(115deg, #b3261e 0%, #f26b21 55%, #f5b700 100%); }
+.main-content h1 { color: #e8731a; }
+.main-content h2 { color: #e8731a; border-bottom: 3px solid #e8731a; }
+.main-content h3 { color: #e8731a; }
+.main-content table th, .main-content table td { background: #fff; color: #222; border: 1px solid #ddd; }
+.main-content table tr:nth-child(even) td { background: #fff; }
 .main-content blockquote { border-left: 5px solid #e8731a; padding: .9rem 1.2rem; }
 .main-content iframe.plot { display: block; width: 100%; height: 520px; border: 1px solid #ddd; border-radius: 8px; }
 </style>
