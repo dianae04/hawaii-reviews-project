@@ -235,21 +235,21 @@ There are 0 purely quantitative features, 1 ordinal, and 1 nominal. Both are kno
 
 All features are known from the listing alone, so they respect the time-of-prediction assumption from Step 5.
 
-**Model and tuning.** I used a `RandomForestRegressor` (200 trees) because the effect of listing richness on reviews likely has thresholds and interactions, which a linear model cannot represent. I tuned `max_depth` ([8, 12, 20, None]) and `min_samples_leaf` ([1, 5, 10]) with 3-fold `GridSearchCV` on the training set only, scored by RMSE, then refit on the full training set. `max_depth` controls how complex each tree can get, and `min_samples_leaf` smooths predictions for rare groups. The best combination was `max_depth = [..]` and `min_samples_leaf = [..]`. The model, encoders, and engineered features are all in one `Pipeline`, and I used the same train/test split as the baseline.
+**Model and tuning.** I used a `RandomForestRegressor` (200 trees) because the effect of listing richness on reviews likely has thresholds and interactions, which a linear model cannot represent. I tuned `max_depth` ([8, 12, 20, None]) and `min_samples_leaf` ([1, 5, 10]) with 3-fold `GridSearchCV` on the training set only, scored by RMSE, then refit on the full training set. `max_depth` controls how complex each tree can get, and `min_samples_leaf` smooths predictions for rare groups. The best combination was `max_depth = 12` and `min_samples_leaf = 5`. The model, encoders, and engineered features are all in one `Pipeline`, and I used the same train/test split as the baseline.
 
 **Performance.**
 
 | Model | Train RMSE | Test RMSE | Test R² |
 |---|---|---|---|
-| Mean-only | [..] | 1.65 | -0.00 |
+| Mean-only | 1.645 | 1.65 | -0.00 |
 | Baseline (linear) | 1.34 | 1.35 | 0.33 |
-| Final (random forest) | [..] | [..] | [..] |
+| Final (random forest) | 1.09 | 1.22 | 0.46 |
 
-The final model reduces test RMSE from 1.35 to [..] and raises R² from 0.33 to [..], so it improves on the baseline using the same held-out data. [One sentence on train vs. test: close, or the gap and what it means for overfitting.] The most important features were [top 2–3 from `imp`], consistent with listing richness and location mattering for review counts.
+The final model reduces test RMSE from 1.35 to 1.22 (about 10%) and raises R² from 0.33 to 0.46, so it improves on the baseline using the same held-out data. The training scores (RMSE 1.09, R² 0.57) are better than the test scores, which suggests some overfitting, but the model still beats the baseline on unseen data.The most important features were whether a listing has a description (`has_desc`, 0.21) and its length (`desc_words`, 0.21), followed by `misc_count` and `dist_waikiki` (both 0.14), consistent with listing richness and location mattering for review counts.
 
 <iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/final_model.html" width="800" height="500" frameborder="0"></iframe>
 
-The points would lie on the red dashed line if predictions were perfect. [One sentence on what you see, such as the model underpredicting the most-reviewed businesses.]
+The points would lie on the red dashed line if predictions were perfect. The model tends to overpredict businesses with very few reviews and underpredict the most-reviewed ones.
 
 **Fairness analysis.** Groups: sparse listings (0–2 fields filled in) vs. complete listings (3–4 fields). Metric: RMSE of `best` (my final model) on the test set.
 
@@ -261,14 +261,14 @@ The points would lie on the red dashed line if predictions were perfect. [One se
 
 **Groups.** Group X is sparse listings (0–2 of price, hours, description, and other attributes filled in), and Group Y is complete listings (3–4 fields). I chose these groups because an owner's effort on their listing is not something they always control, and smaller or less-resourced businesses may maintain sparser listings. I wanted to check whether the model's predictions are worse for them.
 
-**Evaluation metric.** RMSE on `log_reviews`, since this is a regression problem and classification metrics like precision do not apply. I evaluated my final model on the held-out test set ([n_sparse] sparse and [n_complete] complete listings) without changing it.
+**Evaluation metric.** RMSE on `log_reviews`, since this is a regression problem and classification metrics like precision do not apply. I evaluated the final model on the held-out test set (3,134 sparse and 1,168 complete listings) without changing it.
 
 - **Null hypothesis:** The model is fair. Its RMSE for sparse and complete listings is the same, and any observed difference is due to random chance.
 - **Alternative hypothesis:** The model is unfair. Its RMSE differs between sparse and complete listings.
 - **Test statistic:** The absolute difference in RMSE between the two groups. I used a two-sided test because I had no prior reason to expect which group would have the larger error.
 - **Significance level:** 0.05, with 5,000 permutations of the group labels.
 
-**Result.** The RMSE for sparse listings was [..] and for complete listings was [..], an observed gap of [..]. The p-value was [..]. [If p < 0.05: At the 0.05 level I reject the null hypothesis. The data suggest the model performs differently for the two groups, with larger errors for [group].] [If p ≥ 0.05: I fail to reject the null hypothesis. The difference is consistent with random chance, so I found no evidence that the model performs differently for the two groups, though this does not prove it is fair.]
+**Result.** The RMSE for sparse listings was 1.209 and for complete listings was 1.242, an observed gap of 0.033. The p-value was 0.304. Since this is above the 0.05 significance level, I fail to reject the null hypothesis. The difference is consistent with random chance, so I found no evidence that the model performs differently for the two groups, though this does not prove the model is fair.
 
 <iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/fairness_test.html" width="800" height="500" frameborder="0"></iframe>
 
