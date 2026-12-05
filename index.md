@@ -4,15 +4,11 @@ title: What Predicts Review Counts for Hawaii Businesses?
 ---
 
 <style>
-.page-header { background-color: #b3261e; background-image: linear-gradient(115deg, #b3261e 0%, #f26b21 55%, #f5b700 100%); }
-.main-content h2 { color: #b3261e; border-bottom: 3px solid #f26b21; }
-.main-content h3 { color: #b3261e; }
-.main-content a { color: #b3261e; }
-.main-content table th { background: #b3261e; color: #fff; }
-.main-content table tr:nth-child(even) td { background: #fff4e0; }
-.main-content blockquote { background: #fff4e0; border-left: 5px solid #f26b21; padding: .9rem 1.2rem; }
-.main-content blockquote.caveat { border-left-color: #f5b700; background: #fff9db; }
-.main-content iframe.plot { display: block; width: 100%; height: 520px; border: 1px solid #f0d9c4; border-radius: 8px; }
+.page-header { background-color: #e8731a; background-image: none; }
+.main-content h2 { color: #222; border-bottom: 3px solid #e8731a; }
+.main-content h3 { color: #222; }
+.main-content blockquote { border-left: 5px solid #e8731a; padding: .9rem 1.2rem; }
+.main-content iframe.plot { display: block; width: 100%; height: 520px; border: 1px solid #ddd; border-radius: 8px; }
 </style>
 
 # What Predicts Review Counts for Hawaii Businesses?
@@ -92,7 +88,7 @@ The `state` column mostly holds a snapshot of the hours status when the data was
 Addresses are free text, so I pulled the five-digit zip code with two patterns: `HI` followed by five digits (standard format, like "Honolulu, HI 96815") and the Japanese postal mark `〒` followed by five digits (some listings put the zip first, in Japanese format). The second pattern fills in what the first misses. About 3% of businesses still have no zip, mostly because their address is missing, and I left those as missing. This lets me compare locations such as Waikiki (96815) and the rest of Hawaii.
 
 **8. Log-transform the number of reviews.**
-Review counts are heavily right-skewed (skewness of 9.49): most businesses have a few dozen reviews while a few have thousands. I created `log_reviews`, the log of 1 plus the review count, which brings the skewness down to 0.38. I used `log(1 + x)` and not `log(x)` so a business with zero reviews doesn't produce an undefined value. The log scale makes plots readable and suits the linear models I use later.
+Review counts are heavily right-skewed (skewness of 9.49), most businesses have a few dozen reviews while a few have thousands. I created `log_reviews`, the log of 1 plus the review count, which brings the skewness down to 0.38. I used `log(1 + x)` and not `log(x)` so a business with zero reviews doesn't produce an undefined value. The log scale makes plots readable and suits the linear models I use later.
 
 **What I didn't change.** I didn't fill in missing values or drop businesses. Dropping rows with missing price would remove about 81% of the data, and filling them in would be guessing. Keeping the missingness is also what lets me study it in the missingness section.
 
@@ -112,7 +108,7 @@ The cleaned business DataFrame has 21,507 rows and 25 columns (the original 15 p
 
 <iframe src="assets/log_reviews_hist.html" width="800" height="600" frameborder="0"></iframe>
 
-Raw review counts are extremely right-skewed (skewness 9.49), most businesses have a few dozen reviews, while a handful have thousands. After taking log(1 + reviews), the distribution is far more symmetric (skewness 0.38), which makes patterns easier to see and suits the linear models I use later.
+Raw review counts are extremely right-skewed, most businesses have a few dozen reviews, while a handful have thousands. After taking log(1 + reviews), the distribution is far more symmetric (skewness 0.38), which makes patterns easier to see and suits the linear models I use later.
 
 ### Bivariate analysis
 
@@ -206,15 +202,15 @@ The plot above shows the simulated null distribution of the Test 2 statistic. Th
 
 **Type:** Regression.
 
-**Response variable:** I chose review count because it measures how much consumer attention a business gets, which ties back to my question in Steps 1–4. I predict it on the log scale because raw counts are heavily right-skewed.
+**Response variable:** I chose review count because it measures how much consumer attention a business gets. I predict it on the log scale because raw counts are heavily right-skewed.
 
-**Evaluation metric:** RMSE on `log_reviews`, compared against a mean-only baseline, plus R² for context (RMSE is in the same units as the target and penalizes large misses; MAE would treat a huge miss the same as a small one).
+**Evaluation metric:** RMSE on `log_reviews`, compared against a mean-only baseline, plus R² for context (RMSE is in the same units as the target and penalizes large misses, MAE would treat a huge miss the same as a small one).
 
-**Time of prediction:** I assume we are predicting from a business's listing alone, before seeing its reviews. So I only use listing information (category, location, price, and which fields are filled in) and exclude `avg_rating`, `relative_results`, and `state`/`closed` (scrape-time snapshots).
+**Time of prediction:** I assume we are predicting from a business's listing alone, before seeing its reviews. So I only use listing information (category, location, price, and which fields are filled in) and exclude `avg_rating`, `relative_results`, and `state`/`closed`.
 
 ## Baseline Model
 
-**Model.** My baseline is a linear regression (scikit-learn `LinearRegression`) that predicts `log_reviews` from two features. All preprocessing and the model are in a single `Pipeline`, trained on 80% of the businesses and evaluated on a held-out 20% test set.
+**Model.** My baseline is a linear regression that predicts `log_reviews` from two features. All preprocessing and the model are in a single `Pipeline`, trained on 80% of the businesses and evaluated on a held-out 20% test set.
 
 **Features.**
 - `main_category` (**nominal**): the first category in a business's category list. Missing values are filled with "Unknown", then one-hot encoded. Rare categories are pooled into an "infrequent" group, with at most 16 categories kept, determined from the training data only.
@@ -236,7 +232,7 @@ There are 0 purely quantitative features, 1 ordinal, and 1 nominal. Both are kno
 
 All features are known from the listing alone, so they respect the time-of-prediction assumption from Step 5.
 
-**Model and tuning.** I used a `RandomForestRegressor` (200 trees) because the effect of listing richness on reviews likely has thresholds and interactions (for example, category combined with completeness), which a linear model cannot represent. I tuned `max_depth` ([8, 12, 20, None]) and `min_samples_leaf` ([1, 5, 10]) with 3-fold `GridSearchCV` on the training set only, scored by RMSE, then refit on the full training set. `max_depth` controls how complex each tree can get, and `min_samples_leaf` smooths predictions for rare groups. The best combination was `max_depth = [..]` and `min_samples_leaf = [..]`. The model, encoders, and engineered features are all in one `Pipeline`, and I used the same train/test split as the baseline.
+**Model and tuning.** I used a `RandomForestRegressor` (200 trees) because the effect of listing richness on reviews likely has thresholds and interactions, which a linear model cannot represent. I tuned `max_depth` ([8, 12, 20, None]) and `min_samples_leaf` ([1, 5, 10]) with 3-fold `GridSearchCV` on the training set only, scored by RMSE, then refit on the full training set. `max_depth` controls how complex each tree can get, and `min_samples_leaf` smooths predictions for rare groups. The best combination was `max_depth = [..]` and `min_samples_leaf = [..]`. The model, encoders, and engineered features are all in one `Pipeline`, and I used the same train/test split as the baseline.
 
 **Performance.**
 
