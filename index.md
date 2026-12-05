@@ -1,8 +1,19 @@
 ---
 layout: default
 title: What Predicts Review Counts for Hawaii Businesses?
-theme: jekyll-theme-cayman
 ---
+
+<style>
+.page-header { background-color: #b3261e; background-image: linear-gradient(115deg, #b3261e 0%, #f26b21 55%, #f5b700 100%); }
+.main-content h2 { color: #b3261e; border-bottom: 3px solid #f26b21; }
+.main-content h3 { color: #b3261e; }
+.main-content a { color: #b3261e; }
+.main-content table th { background: #b3261e; color: #fff; }
+.main-content table tr:nth-child(even) td { background: #fff4e0; }
+.main-content blockquote { background: #fff4e0; border-left: 5px solid #f26b21; padding: .9rem 1.2rem; }
+.main-content blockquote.caveat { border-left-color: #f5b700; background: #fff9db; }
+.main-content iframe.plot { display: block; width: 100%; height: 520px; border: 1px solid #f0d9c4; border-radius: 8px; }
+</style>
 
 # What Predicts Review Counts for Hawaii Businesses?
 
