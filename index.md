@@ -205,12 +205,38 @@ The plot above shows the simulated null distribution of the Test 2 statistic. Th
 
 **Model.** My baseline is a linear regression (scikit-learn `LinearRegression`) that predicts `log_reviews` from two features. All preprocessing and the model are in a single `Pipeline`, trained on 80% of the businesses and evaluated on a held-out 20% test set.
 
-**Features (2 total).**
-- `main_category` (**nominal**, 1 feature): the first category in a business's category list. Missing values are filled with "Unknown", then one-hot encoded. Rare categories are pooled into an "infrequent" group, with at most 16 categories kept, determined from the training data only.
-- `completeness` (**ordinal**, 1 feature): how many of price, hours, description, and other attributes are filled in (0 to 4). I left it as-is, since its order is meaningful and the spacing is roughly even.
+**Features.**
+- `main_category` (**nominal**): the first category in a business's category list. Missing values are filled with "Unknown", then one-hot encoded. Rare categories are pooled into an "infrequent" group, with at most 16 categories kept, determined from the training data only.
+- `completeness` (**ordinal**): how many of price, hours, description, and other attributes are filled in (0 to 4). I left it as-is, since its order is meaningful and the spacing is roughly even.
 
 There are 0 purely quantitative features, 1 ordinal, and 1 nominal. Both are known from a listing before any reviews exist, which matches my time-of-prediction assumption.
 
-**Performance.** On the test set, the baseline has an RMSE of [test RMSE, ~1.35] and R² of [test R², ~0.33]. A model that always predicts the mean has an RMSE of [~1.65] and R² of about 0. The training scores ([train RMSE], [train R²]) are close to the test scores, so the model does not appear to be overfitting.
+**Performance.** On the test set, the baseline has an RMSE of 1.35 and R² of 0.33. A model that always predicts the mean has an RMSE of 1.65 and R² of about 0. The training scores (1.34, 0.34) are close to the test scores, so the model does not appear to be overfitting.
 
-**Is it good?** It's a reasonable start but not a good model yet. It explains about a third of the variation in log review counts and cuts RMSE by about [18]% compared with the mean-only model. But an RMSE of 1.35 on the log scale means predictions are typically off by a factor of about 3.9 in actual review counts, which is large. Location (`zip`, latitude/longitude), price, and the individual listing fields are not used yet, so I expect to improve this in the final model.
+**Is it good?** It's a reasonable start but not a good model yet. It explains about a third of the variation in log review counts and cuts RMSE by about 18% compared with the mean-only model. But an RMSE of 1.35 on the log scale means predictions are typically off by a factor of about 3.9 in actual review counts, which is large. Location (`zip`, latitude/longitude), price, and the individual listing fields are not used yet, so I expect to improve this in the final model.
+
+## Final Model
+
+**Features added and why.**
+- **Separate listing flags (`has_price`, `has_hours`, `has_desc`, `has_misc`).** The baseline summed these into one score, which assumes every field matters equally. In my missingness analysis, missing hours was linked to review count, so fields likely carry different signal. Keeping them separate lets the model weight each one.
+- **Distance to Waikiki (`dist_waikiki`).** Reviews come from people visiting, and Waikiki is the main tourist hub in Hawaii. Distance captures how close a business is to that traffic as a continuous measure, which zip codes cannot do, since their median reviews were almost identical in my EDA.
+- **Description length (`desc_words`) and number of filled-in attribute groups (`misc_count`).** These measure how much effort an owner put into the listing, and established, busy businesses tend to maintain richer listings.
+- **`num_categories` and `price`** (0 when missing, alongside `has_price`) add further listing detail, with missingness handled explicitly instead of dropping rows.
+
+All features are known from the listing alone, so they respect the time-of-prediction assumption from Step 5.
+
+**Model and tuning.** I used a `RandomForestRegressor` (200 trees) because the effect of listing richness on reviews likely has thresholds and interactions (for example, category combined with completeness), which a linear model cannot represent. I tuned `max_depth` ([8, 12, 20, None]) and `min_samples_leaf` ([1, 5, 10]) with 3-fold `GridSearchCV` on the training set only, scored by RMSE, then refit on the full training set. `max_depth` controls how complex each tree can get, and `min_samples_leaf` smooths predictions for rare groups. The best combination was `max_depth = [..]` and `min_samples_leaf = [..]`. The model, encoders, and engineered features are all in one `Pipeline`, and I used the same train/test split as the baseline.
+
+**Performance.**
+
+| Model | Train RMSE | Test RMSE | Test R² |
+|---|---|---|---|
+| Mean-only | [..] | 1.65 | -0.00 |
+| Baseline (linear) | 1.34 | 1.35 | 0.33 |
+| Final (random forest) | [..] | [..] | [..] |
+
+The final model reduces test RMSE from 1.35 to [..] and raises R² from 0.33 to [..], so it improves on the baseline using the same held-out data. [One sentence on train vs. test: close, or the gap and what it means for overfitting.] The most important features were [top 2–3 from `imp`], consistent with listing richness and location mattering for review counts.
+
+<iframe src="https://dianae04.github.io/hawaii-reviews-project/assets/final_model.html" width="800" height="500" frameborder="0"></iframe>
+
+The points would lie on the red dashed line if predictions were perfect. [One sentence on what you see, such as the model underpredicting the most-reviewed businesses.]
